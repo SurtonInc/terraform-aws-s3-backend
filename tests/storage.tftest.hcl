@@ -47,6 +47,20 @@ run "preserves_default_storage" {
     )
     error_message = "Registry packaging must preserve versioning, encryption, and blocked public access."
   }
+
+  assert {
+    condition = (
+      length([
+        for s in jsondecode(aws_s3_bucket_policy.terraform_state.policy).Statement : s
+        if s.Effect == "Deny" && s.Principal == "*" && s.Action == "s3:*" && try(s.Condition.Bool["aws:SecureTransport"], "") == "false"
+      ]) == 1 &&
+      length([
+        for s in jsondecode(aws_s3_bucket_policy.terraform_state.policy).Statement : s
+        if s.Effect == "Deny" && s.Principal == "*" && s.Action == "s3:*" && try(s.Condition.NumericLessThan["s3:TlsVersion"], "") == "1.3"
+      ]) == 1
+    )
+    error_message = "State bucket policy must deny insecure transport and TLS versions below 1.3."
+  }
 }
 
 run "custom_bucket" {

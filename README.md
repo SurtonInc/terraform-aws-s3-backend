@@ -158,7 +158,9 @@ for complete permissions and authentication options.
 - Versioning retains previous state versions for recovery. No lifecycle policy
   removes old versions, so storage grows with state history.
 - Encryption uses S3-managed keys (`AES256`). This module does not create a KMS key.
-- Public access is blocked. Access for specific AWS identities remains governed
+- Public access is blocked, and a bucket policy denies non-TLS requests
+  (`aws:SecureTransport = false`) and TLS versions below 1.3
+  (`s3:TlsVersion < 1.3`). Access for specific AWS identities remains governed
   by IAM and any policies managed outside this module.
 - The module does not enable `force_destroy`. Deleting a bucket containing state
   or historical versions fails until those objects are removed. An empty bucket
